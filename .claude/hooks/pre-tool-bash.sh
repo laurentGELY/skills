@@ -1,6 +1,6 @@
 #!/bin/bash
 # Hook pre-tool-bash — skills
-# Version : 1.1.0 | 2026-12-10 | skills — sections du gabarit décidées (D-HOOK-01 à 09)
+# Version : 1.2.0 | 2026-12-10 | skills — sections du gabarit décidées (D-HOOK-01 à 09), durcies après revue adversariale
 # Banc de test : bash .claude/hooks/test-pre-tool-bash.sh (à relancer à chaque modification)
 # Déclenché avant toute commande Bash par Claude Code.
 # Bloque les commandes incompatibles avec les contraintes du projet.
@@ -23,8 +23,16 @@ INPUT=$(cat)
 CMD=$(echo "$INPUT" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
-print(data.get('tool_input', {}).get('command', ''))
+print(data.get('tool_input', {}).get('command', '').replace(chr(92) + chr(10), ' '))
 " 2>/dev/null || echo "")
+# ↑ continuation « \ + retour ligne » recollée : grep lit ligne par ligne, une option passée à la
+#   ligne suivante échappait à toutes les règles (revue adversariale sprint 0)
+
+# Préfixes qui placent un mot en position de commande (D-HOOK-03, D-HOOK-08) : début de ligne,
+# séparateur, guillemet ouvrant (bash -c "…"), lanceur (env, nohup, time…) avec ses options, ou VAR=val.
+CMDPOS="(^\s*|[;&|(\`\"']\s*|(env|time|nohup|exec|xargs|command|nice)\s+(-[^[:space:]]+\s+)*|[A-Z_][A-Z0-9_]*=[^[:space:]]*\s+)"
+# git suivi de ses options globales (-C <dir>, -c k=v…) puis push — D-HOOK-09 et blocage --force
+GIT_PUSH='git(\s+-[^[:space:]]+(\s+[^-[:space:]][^[:space:]]*)?)*\s+push\b'
 TOOL_NAME=$(echo "$INPUT" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
@@ -38,7 +46,8 @@ print(data.get('tool_name', ''))
 # Option cherchée dans le seul segment du push (pas au-delà de ; & |) : bloque --force et -f
 # n'importe où dans ce segment, --force-with-lease et la forme +refspec ; laisse passer
 # « git push … && git worktree remove --force … » et « git push …; rm -f … » (ELAG-1b, M-ARCH-10).
-if echo "$CMD" | grep -qE 'git\s+push\b[^;&|]*(\s(--force|-f)\b|\s\+[^[:space:]])'; then
+# Durci au sprint 0 (local) : options globales de git (git -C . push) et -f groupé (-fu) — D-HOOK-09.
+if echo "$CMD" | grep -qE "${GIT_PUSH}[^;&|]*(\s(--force|-[a-zA-Z]*f[a-zA-Z]*)\b|\s\+[^[:space:]])"; then
   echo "BLOQUÉ : git push --force interdit." >&2
   echo "Utiliser git revert pour annuler un commit déjà poussé." >&2
   exit 2
@@ -76,9 +85,11 @@ fi
 # (chaque appel Bash part d'un shell neuf) → il bloquait aussi le venv légitime (banc sprint 0).
 # On exige donc que la commande elle-même passe par .venv/bin/ (binaire pip/python ou activate).
 # Couvre aussi « python3 -m pip install », « -r » et « --user », que le gabarit laissait passer.
-# Limite connue : « .venv/bin/pip install a && pip install b » passe (exemption sur toute la commande).
-if echo "$CMD" | grep -qE '(^|[;&|(`[:space:]])(pip3?|python3?(\.[0-9]+)?\s+-m\s+pip)\s+install\b'; then
-  if ! echo "$CMD" | grep -qE '(^|[;&|(`[:space:]])(\./)?\.venv/bin/(pip3?|python3?(\.[0-9]+)?|activate)\b'; then
+# Revue sprint 0 : pip appelé par un chemin (/usr/bin/pip) ou avec version (pip3.12) est détecté.
+# Limites connues : « .venv/bin/pip install a && pip install b » passe (exemption sur toute la
+# commande) ; « uv pip install » et « cd .venv/bin && ./pip install » sont bloqués (prudence).
+if echo "$CMD" | grep -qE '(^|[;&|(`"'"'"'[:space:]/])(pip[0-9.]*|python[0-9.]*\s+-m\s+pip)\s+install\b'; then
+  if ! echo "$CMD" | grep -qE '(^|[;&|(`[:space:]])(\./)?\.venv/bin/(pip[0-9.]*|python[0-9.]*|activate)\b'; then
     echo "BLOQUÉ : pip install hors du venv .venv/." >&2
     echo "Passer par .venv/bin/pip (ou source .venv/bin/activate && pip …), après apt puis snap." >&2
     exit 2
@@ -88,8 +99,8 @@ fi
 # [D-HOOK-03] npm / npx / yarn — Node n'est pas utilisé (ui_probe.js s'exécute dans un navigateur)
 # Élargi par rapport au gabarit (install|add|ci) : toute sous-commande, et npx (l'installateur
 # de « npx impeccable » propose de la télémétrie). Motif en position de commande seulement,
-# pour ne pas bloquer « grep npm fichier ».
-if echo "$CMD" | grep -qE '(^\s*|[;&|(`]\s*|(sudo|env|exec|xargs|time)\s+)(npm|npx|yarn)(\s|$)'; then
+# pour ne pas bloquer « grep npm fichier » (position de commande : voir CMDPOS en tête).
+if echo "$CMD" | grep -qE "${CMDPOS}(npm|npx|yarn)(\s|\$)"; then
   echo "BLOQUÉ : npm/npx/yarn ne sont pas utilisés dans ce dépôt (D-HOOK-03)." >&2
   exit 2
 fi
@@ -101,8 +112,9 @@ fi
 # [D-HOOK-08] sudo hors apt / apt-get / snap install — bloqué
 # Remplace l'avertissement universel du gabarit (sudo hors apt/snap/systemctl) : la politique du
 # dépôt interdit sudo hors apt, avec snap install toléré car c'est le repli prévu après apt.
-# Chaque occurrence de sudo est examinée (« sudo apt update && sudo rm x » est bloqué).
-SUDO_USES=$(echo "$CMD" | grep -oE '(^|[;&|(`]\s*)sudo(\s+-[a-zA-Z]+)*\s+[^[:space:];&|]+(\s+[^[:space:];&|]+)?' || true)
+# Chaque occurrence de sudo en position de commande est examinée, lanceurs compris (CMDPOS :
+# « sudo apt update && sudo rm x », « nohup sudo rm x », « time sudo rm x » sont bloqués).
+SUDO_USES=$(echo "$CMD" | grep -oE "${CMDPOS}sudo(\s+-[a-zA-Z]+)*\s+[^[:space:];&|]+(\s+[^[:space:];&|]+)?" || true)
 if [ -n "$SUDO_USES" ] && \
    echo "$SUDO_USES" | grep -vqE 'sudo(\s+-[a-zA-Z]+)*\s+(apt|apt-get)(\s|$)|sudo(\s+-[a-zA-Z]+)*\s+snap\s+install$'; then
   echo "BLOQUÉ : sudo autorisé seulement pour apt, apt-get et snap install (D-HOOK-08)." >&2
@@ -111,9 +123,10 @@ fi
 
 # [D-HOOK-09] Suppression d'une référence distante — un tag publié ne se supprime jamais
 # « git push origin --delete v1.0 » ne dit pas si v1.0 est un tag ou une branche : toute
-# suppression distante par git push est bloquée (--delete, -d, refspec « :ref »), dans le seul
-# segment du push. --dry-run n'est pas concerné (\s-d exige un tiret simple).
-if echo "$CMD" | grep -qE 'git\s+push\b[^;&|]*(\s(--delete|-d)\b|\s:[^[:space:]])'; then
+# suppression distante par git push est bloquée (--delete, -d même groupé, refspec « :ref »,
+# --mirror et --prune qui suppriment les refs absentes en local), dans le seul segment du push.
+# --dry-run n'est pas concerné (\s-…d exige un tiret simple).
+if echo "$CMD" | grep -qE "${GIT_PUSH}[^;&|]*(\s(--delete|--mirror|--prune|-[a-zA-Z]*d[a-zA-Z]*)\b|\s:[^[:space:]])"; then
   echo "BLOQUÉ : suppression d'une référence distante (tag ou branche) interdite (D-HOOK-09)." >&2
   echo "Un tag publié ne se supprime pas : publier un nouveau tag." >&2
   exit 2
@@ -132,7 +145,8 @@ fi
 # [D-HOOK-06] Modification directe de la configuration principale (marketplace) — avertissement
 # Ne voit que les commandes Bash : une modification par les outils Edit/Write n'y passe pas.
 FICHIER_CONFIG='\.claude-plugin/marketplace\.json'
-if echo "$CMD" | grep -qE "(sed|echo|tee|cat\s*>|mv|cp).*${FICHIER_CONFIG}"; then
+# Mots bornés (« used » ne contient plus « sed ») ; redirection > ou >> vers le fichier.
+if echo "$CMD" | grep -qE "(\b(sed|echo|tee|mv|cp)\b.*|>>?\s*)${FICHIER_CONFIG}"; then
   echo "AVERTISSEMENT : modification directe de .claude-plugin/marketplace.json détectée." >&2
   echo "Règle CLAUDE.md : noter la valeur précédente avant modification, puis valider le JSON." >&2
 fi

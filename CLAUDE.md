@@ -69,10 +69,10 @@ Sprint specs individuels dans `specs/Sprints/`.
 **Limites bash :**
 - **Pas d'interface :** `/plugin marketplace add`, `/plugin install` et l'appel d'un skill dans une session Claude Code sont lancés par l'humain.
 - **Pas de service externe à l'exécution.** Seule consultation web autorisée : la documentation officielle de Claude Code, pour vérifier les hypothèses d'un PDR, en citant l'URL et la date.
-- **Autorisé :** édition de Markdown, git en local (commit, tag local), `python3`, `bash`, `unzip`, `diff`, les scripts du dépôt.
-- **Interdit** (gardé par `.claude/hooks/pre-tool-bash.sh`) : `sudo` hors apt (`snap install` toléré, D-HOOK-08) · `npm`/`npx`/`yarn`, dont `npx impeccable` (D-HOOK-03) · `git push --force` · la suppression d'un tag publié (D-HOOK-09) · `pip` hors `.venv/` (D-HOOK-01/02).
+- **Autorisé :** édition de Markdown, git en local (commit, tag local), `git pull` et `git push` vers `origin` sans force (décision humaine du 2026-12-10), `python3`, `bash`, `unzip`, `diff`, les scripts du dépôt.
+- **Interdit** (gardé par `.claude/hooks/pre-tool-bash.sh`) : `sudo` hors apt (`snap install` toléré, D-HOOK-08) · `npm`/`npx`/`yarn`, dont `npx impeccable` (D-HOOK-03) · `git push --force` · la suppression d'un tag publié — le hook bloque toute suppression de référence distante, branches comprises, faute de pouvoir les distinguer (D-HOOK-09) · `pip` hors `.venv/` (D-HOOK-01/02).
 - **Installation :** apt d'abord (`poppler-utils`, `python3-pypdf`, `python3-docx`), sinon snap, sinon venv `.venv/` ignoré par git. Jamais de pip système.
-- **Piège du hook :** il lit le texte brut de la commande ; un heredoc qui *mentionne* une commande interdite est bloqué → écrire la documentation avec Edit/Write.
+- **Piège du hook :** il lit le texte brut de la commande ; un heredoc, un `grep` ou un `git commit -m "…"` qui *mentionne* une commande interdite est bloqué → écrire la documentation avec Edit/Write, et le message de commit dans un fichier (`git commit -F <fichier>`).
 
 Pour toute action hors portée : fournir la commande exacte prête à copier sur une ligne, avec le résultat attendu ; au-delà d'une ligne, un script `~/<nom>.sh` lancé par une seule commande.
 

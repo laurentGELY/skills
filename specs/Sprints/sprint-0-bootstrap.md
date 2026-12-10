@@ -1,4 +1,4 @@
-Statut : ouvert
+Statut : clos — 2026-12-10
 
 # Sprint 0 — Bootstrap SDLC dans un nouveau projet
 <!-- Template SDLC v1.2 · Guide opérationnel pour Claude Code · Pas un template à adapter -->
@@ -39,7 +39,7 @@ et exécuter `/wrap-up` sans ambiguïté à la fin de ce sprint.
 ## Sources disponibles
 
 Les templates sont dans le Projet Claude.ai "Modèle SDLC" (fichiers 01 à 09).
-Ils contiennent des placeholders `[entre crochets]` et des marqueurs `[→ ADAPTER]`.
+Ils contiennent des placeholders `[entre crochets]` et des marqueurs « → ADAPTER » entre crochets.
 
 ---
 
@@ -238,6 +238,9 @@ versionné ; `hooks-reference.md` reste la référence du modèle et n'est pas m
 7. Le hook analyse le texte brut de la commande : un heredoc qui *mentionne* `pkill -f` est bloqué (observé en session, sprint 0). Contournement : écrire la documentation avec les outils Edit/Write, pas en heredoc bash.
 8. Wrap-up §Étape 0b : aucun chemin git propre au dépôt (la référence de session vient de la conversation ou de ROADMAP §Now) → rien à adapter.
 9. `sdlc-project-check.sh:55` crée `doc/` au lieu de `docs/` (`mkdir -p doc`) : dossier vide supprimé après le run. Candidat remontée SDLC (avec le point 2), à verser dans `docs/REMONTEE_SDLC.md` au /wrap-up.
+10. Wrap-up — revue adversariale (taille M) : 15 constats en couche 1 (sous-agent, diff seul), tous rejoués ; 7 contournements du hook fermés, banc porté de 34 à 54 cas (54/54 OK) ; règles universelles rm -rf / pgrep / entrée illisible et QB-3 différés (`docs/REMONTEE_SDLC.md` 10/12-3, ROADMAP §Next).
+11. Wrap-up — décision humaine : `git pull`/`git push` sans force vers origin autorisés (CLAUDE.md §Limites bash), le §Démarrage lançant `git pull origin main`.
+12. Remontées 10/12-1 à 3 versées en statut « report à confirmer » : rétrospective humaine RAS, mais ces constats sont la maison des dettes de la revue.
 
 ---
 

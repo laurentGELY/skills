@@ -19,4 +19,21 @@ Conclusion : <ce que ça a confirmé ou infirmé>
 
 ---
 
-*Vide au bootstrap.*
+## Symptôme : une règle du hook bloque ou laisse passer une commande de façon inattendue
+Date : 10/12/2026
+Commande : écrire la commande à tester dans un fichier (outil Write — un texte interdit dans la ligne Bash serait bloqué par le hook lui-même), puis
+`python3 -c 'import json,sys;print(json.dumps({"tool_name":"Bash","tool_input":{"command":sys.argv[1]}}))' "$(cat <fichier>)" | bash .claude/hooks/pre-tool-bash.sh; echo "rc=$?"`
+Résultat observé : rc=0 pour `git -C . push --force`, `nohup sudo rm …`, `/usr/bin/pip install …` (avant durcissement)
+Conclusion : contournements confirmés, corrigés et ajoutés au banc `.claude/hooks/test-pre-tool-bash.sh`.
+
+## Symptôme : un bloc de règles du gabarit à tester avant de l'activer
+Date : 10/12/2026
+Commande : copie du hook dans le bac à sable, blocs décommentés par `awk` (seulement après la ligne « → Documenter »), puis le même envoi JSON que ci-dessus
+Résultat observé : gabarit D-HOOK-02 → exit 2 sur `.venv/bin/pip install pypdf`
+Conclusion : le test `$VIRTUAL_ENV` lit l'environnement du hook, pas celui de la commande (D-HOOK-02).
+
+## Symptôme : le test rapide du hook passe mais ne prouve rien
+Date : 10/12/2026
+Commande : `printf 'pas du json' | bash .claude/hooks/pre-tool-bash.sh; echo "rc=$?"`
+Résultat observé : rc=0, aucun message
+Conclusion : une entrée illisible donne une commande vide et exit 0 ; un test rapide doit inclure un cas qui doit être bloqué (exit 2).

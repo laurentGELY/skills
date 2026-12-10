@@ -7,7 +7,7 @@
 
 | Item | Type | Taille | Statut |
 |------|------|--------|--------|
-| Sprint 1 — skill `epure` + `.claude-plugin/marketplace.json` | Feature | M (à confirmer au PDR) | ⏳ Prochain — après clôture du sprint 0 (`specs/Sprints/sprint-0-bootstrap.md`) |
+| Sprint 1 — skill `epure` + `.claude-plugin/marketplace.json` | Feature | M (à confirmer au PDR) | ⏳ En attente du PDR |
 
 **Règle :** un seul sprint **en exécution** par copie de travail ; un sprint en attente d'un déclencheur reste en §Now avec ⏸ + déclencheur + pointeur `.claude/reprise.md`.
 
@@ -20,7 +20,7 @@
 
 | Item | Type | Taille | Débloque | Bloqué par | Déclencheur |
 |------|------|--------|----------|------------|-------------|
-| — | — | — | — | — | — |
+| Confirmer l'emplacement des skills dans le plugin et le schéma de `marketplace.json` (doc officielle, URL et date) → corriger SPEC §2, QB-3 (`*/skills/*`) et ajouter à QB-2 la vérification `try/except` | Doc | XS | QB-3 fiable | — | ouverture du PDR sprint 1 · observé par : /reprise |
 
 **Colonne Déclencheur** (§Next et §Later) : `<déclencheur> · observé par : <script | section | /reprise | personne>`.
 « personne » est autorisé mais visible, et compte comme dette sans maison au wrap-up (`M-PROC-56`).
@@ -82,4 +82,10 @@
 
 <!-- Déplacer ici les sprints terminés depuis §Now, avec leur tableau de livrables -->
 
-*(vide au bootstrap)*
+### Sprint 0 — Bootstrap SDLC · Doc · M · clos 2026-12-10
+
+| Livrable | État |
+|----------|------|
+| Gouvernance adaptée (CLAUDE.md, STANDARDS.md, SPEC, skills de gouvernance) | ✅ critères 1 à 10 |
+| Hook D-HOOK-01 à 09 + banc `test-pre-tool-bash.sh` | ✅ `RÉSULTAT : N/N OK` |
+| `docs/CLAUDE_PROJECT.md` + sync Claude.ai | ✅ |

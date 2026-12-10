@@ -28,7 +28,8 @@ bash tests/<skill>/run_tests.sh 2>&1 | tail -20         # PASS/FAIL/SKIP + RÉSU
 bash tests/<skill>/run_tests.sh 2>&1 | grep -E '^(FAIL|SKIP)'
 python3 <dossier-du-skill>/scripts/<script>.py <fichier> 2>&1 >/dev/null   # stderr seul : AVERTISSEMENT / erreurs
 
-# Autonomie et dépendances — commandes QB-2 et QB-3 de STANDARDS.md §Barre qualité
+# Autonomie et dépendances — bloc QB de STANDARDS.md, exécuté tel quel (un fait, une source) :
+sed -n '/^# QB-1/,/^```$/p' STANDARDS.md | grep -v '^```' | bash
 # Hook Bash qui bloque une commande inattendue
 bash .claude/hooks/test-pre-tool-bash.sh | grep -v '^ok'
 ```

@@ -27,4 +27,8 @@ Dernière /retrospective : —
 **SDLC candidat :** [SDLC_CANDIDATE] [description] → fichier cible : [...] — décision : [en attente]
 -->
 
-*Vide au bootstrap.*
+### Sprint 0 — 10/12/2026 — Bootstrap SDLC
+**Code :** le gabarit du hook, activé tel quel, échouait au banc au schéma réel (venv bloqué par un test sur `$VIRTUAL_ENV`) ; la revue adversariale a trouvé 7 contournements de motifs (options groupées, lanceurs, chemins, continuation de ligne) → banc de 54 cas.
+**Processus :** RAS (rétrospective humaine). Le hook lit le texte brut : documentation via Edit/Write, commits via `git commit -F`.
+**Lien pattern :** aucun (premier sprint).
+**SDLC candidat :** → docs/REMONTEE_SDLC.md [SDLC_CANDIDATE] 10/12-1, 10/12-2, 10/12-3 (statut : report à confirmer)
