@@ -30,7 +30,7 @@ claude plugin install epure@skills
 
 Depuis un clone local, remplacer `laurentGELY/skills` par le chemin du clone (`./` depuis sa racine). Vérification : `claude plugin details epure@skills` → `Skills (1) epure`.
 
-Un skill installé par plugin porte le préfixe du plugin : **`/epure:epure`**. La documentation indique que `/epure` seul fonctionne aussi tant qu'aucune autre commande ne porte ce nom ; cette forme courte n'est pas encore vérifiée ici. Pour un appel court garanti, installer par copie.
+Un skill installé par plugin porte le préfixe du plugin : **`/epure:epure`** (vérifié le 2026-12-11 : `/epure` seul n'apparaît pas). Pour l'appel court `/epure`, installer par copie.
 
 ### Par copie du dossier
 
@@ -45,7 +45,7 @@ Seuls ces deux modes sont pris en charge. Un installateur tiers qui parcourt tou
 
 ## Utilisation
 
-`/epure` seul (ou `/epure:epure`) détecte la langue et le mode. Arguments facultatifs : `fr`/`en`, `scan`, `ui`, un chemin de fichier, `reformule`. Détail : section « Calling it » de `skills/epure/SKILL.md`.
+`/epure:epure` (installation par plugin) ou `/epure` (installation par copie) détecte la langue et le mode. Arguments facultatifs : `fr`/`en`, `scan`, `ui`, un chemin de fichier, `reformule`. Détail : section « Calling it » de `skills/epure/SKILL.md`.
 
 Les scripts n'exigent que Python 3 ; `pdftotext`, `pypdf` ou `python-docx` sont utilisés s'ils sont présents.
 

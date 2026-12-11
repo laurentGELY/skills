@@ -243,4 +243,5 @@ Refus observé : copie du manifeste sans `owner` et de source `../escape` → 3 
 3. Entrée du manifeste sans `version` : la version reste au frontmatter, au `CHANGELOG.md` du skill et au tag ; Claude Code affiche alors le SHA du commit (`Version: f410e3e9b6c5` à l'installation jetable).
 4. `skills/epure/CHANGELOG.md` en anglais (langue des fichiers distribués, D-EPURE-05) et sans date pour 1.0.0 et 1.1.0 (dates inconnues, rien d'inventé).
 5. Invocation : `/epure:epure` après installation par plugin (doc officielle). La forme courte `/epure` n'est pas vérifiée (passage de la doc lu en résumé) → action pour l'humain dans `.claude/reprise.md` §Échéances.
+   → Vérifié le 2026-12-11 par l'humain (`/plugin marketplace add laurentGELY/skills`, `/plugin install epure@skills` → « Installed epure ») : seul `/epure:epure` apparaît, pas `/epure`. README corrigé (commit `docs(readme)`), échéance retirée de la reprise.
 6. QB-2 de STANDARDS signale 7 faux positifs (imports entre scripts voisins d'epure) et QB-1/§Observabilité attendent un format de sortie que `run_tests.sh` n'a pas → ROADMAP §Next, sans retouche d'epure ni du test.
