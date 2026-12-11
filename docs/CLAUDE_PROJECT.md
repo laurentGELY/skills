@@ -46,13 +46,14 @@ Réponses en français, concises, sans tics d'écriture IA.
 | docs/LESSONS_LEARNED.md | Patterns des sprints passés | ☐ |
 | docs/REMONTEE_SDLC.md | Remontées vers le modèle SDLC à arbitrer | ☐ |
 | CHANGELOG.md | Historique livré par sprint | ☐ |
+| specs/sprint-template.md | Gabarit des PDR rédigés dans le projet (cité par la description) | ☐ |
 
 ## Fichiers exclus (et raison)
 | Fichier | Raison d'exclusion |
 |---------|-------------------|
 | docs/SESSION_BRIDGE.md | Contenu éphémère — inutile dans Claude.ai |
 | .claude/sprint-memory.md · .claude/reprise.md | Non versionnés, éphémères, propres à une session Claude Code |
-| .claude/hooks/hooks-reference.md · specs/sprint-template.md | Gabarits du modèle SDLC — déjà dans le projet Claude.ai « SDLC » |
+| .claude/hooks/hooks-reference.md | Gabarit du modèle SDLC — déjà dans le projet Claude.ai « SDLC » |
 | .claude/skills/*/SKILL.md · .claude/hooks/*.sh | Procédures et gardes d'exécution Claude Code (gouvernance), pas du contexte de conception — décisions résumées dans docs/DECISIONS.md |
 | specs/Sprints/*.md | Un fichier par sprint ; le PDR courant est fourni en conversation |
 | docs/DIAGNOSTIC_CMDS.md | Archive opérationnelle, utile côté Claude Code seulement |
