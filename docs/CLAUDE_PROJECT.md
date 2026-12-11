@@ -47,6 +47,7 @@ Réponses en français, concises, sans tics d'écriture IA.
 | docs/REMONTEE_SDLC.md | Remontées vers le modèle SDLC à arbitrer | ☐ |
 | CHANGELOG.md | Historique livré par sprint | ☐ |
 | specs/sprint-template.md | Gabarit des PDR rédigés dans le projet (cité par la description) | ☐ |
+| README.md | Catalogue des skills, à compléter pour tout nouveau skill (cité par la description) | ☐ |
 
 ## Fichiers exclus (et raison)
 | Fichier | Raison d'exclusion |
@@ -57,6 +58,7 @@ Réponses en français, concises, sans tics d'écriture IA.
 | .claude/skills/*/SKILL.md · .claude/hooks/*.sh | Procédures et gardes d'exécution Claude Code (gouvernance), pas du contexte de conception — décisions résumées dans docs/DECISIONS.md |
 | specs/Sprints/*.md | Un fichier par sprint ; le PDR courant est fourni en conversation |
 | docs/DIAGNOSTIC_CMDS.md | Archive opérationnelle, utile côté Claude Code seulement |
+| skills/epure/NOTICE.md | Fichier d'accompagnement du skill distribué, pas du contexte de conception |
 
 ## Gaps (avis Claude, sprint 0)
 - Emplacement des skills et schéma de `marketplace.json` : confirmés au sprint 1 (`specs/SPEC.md` §2, §4 ; D-ARCH-01).
@@ -64,4 +66,4 @@ Réponses en français, concises, sans tics d'écriture IA.
 
 ## Dernière vérification : 11/12/2026 · sync SDLC-37 (D-SYNC-01)
 `sdlc-project-check.sh` lancé sur une copie jetable : il écrase ce fichier (remontée 11/12-1).
-Delta à trancher par l'humain (synchroniser ou exclure) : `README.md`, `skills/epure/NOTICE.md`. Les specs signalées sont couvertes par l'exclusion `specs/Sprints/*.md`.
+Delta tranché par l'humain le 11/12/2026 : `README.md` synchronisé, `skills/epure/NOTICE.md` exclu. Les specs signalées sont couvertes par l'exclusion `specs/Sprints/*.md`.
