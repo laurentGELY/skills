@@ -38,16 +38,16 @@ Réponses en français, concises, sans tics d'écriture IA.
 ## Fichiers synchronisés
 | Fichier repo | Rôle dans Claude.ai | Synchronisé |
 |-------------|---------------------|-------------|
-| CLAUDE.md | Instructions permanentes, rôle et limites bash | ☐ |
-| STANDARDS.md | DoD, niveaux de test, barre qualité QB-1 à QB-3 — cadre de tout PDR | ☐ |
-| specs/SPEC.md | Architecture et contraintes (autonomie, bibliothèque standard) | ☐ |
-| docs/ROADMAP.md | Sprint suivant et backlog — point de départ d'un PDR | ☐ |
-| docs/DECISIONS.md | Décisions D-… à ne pas rediscuter | ☐ |
-| docs/LESSONS_LEARNED.md | Patterns des sprints passés | ☐ |
-| docs/REMONTEE_SDLC.md | Remontées vers le modèle SDLC à arbitrer | ☐ |
-| CHANGELOG.md | Historique livré par sprint | ☐ |
-| specs/sprint-template.md | Gabarit des PDR rédigés dans le projet (cité par la description) | ☐ |
-| README.md | Catalogue des skills, à compléter pour tout nouveau skill (cité par la description) | ☐ |
+| CLAUDE.md | Instructions permanentes, rôle et limites bash | ✓ |
+| STANDARDS.md | DoD, niveaux de test, barre qualité QB-1 à QB-3 — cadre de tout PDR | ✓ |
+| specs/SPEC.md | Architecture et contraintes (autonomie, bibliothèque standard) | ✓ |
+| docs/ROADMAP.md | Sprint suivant et backlog — point de départ d'un PDR | ✓ |
+| docs/DECISIONS.md | Décisions D-… à ne pas rediscuter | ✓ |
+| docs/LESSONS_LEARNED.md | Patterns des sprints passés | ✓ |
+| docs/REMONTEE_SDLC.md | Remontées vers le modèle SDLC à arbitrer | ✓ |
+| CHANGELOG.md | Historique livré par sprint | ✓ |
+| specs/sprint-template.md | Gabarit des PDR rédigés dans le projet (cité par la description) | ✓ |
+| README.md | Catalogue des skills, à compléter pour tout nouveau skill (cité par la description) | ✓ |
 
 ## Fichiers exclus (et raison)
 | Fichier | Raison d'exclusion |
@@ -62,7 +62,7 @@ Réponses en français, concises, sans tics d'écriture IA.
 
 ## Gaps (avis Claude, sprint 0)
 - Emplacement des skills et schéma de `marketplace.json` : confirmés au sprint 1 (`specs/SPEC.md` §2, §4 ; D-ARCH-01).
-- Colonne « Synchronisé » : ☐ partout tant que l'humain n'a pas fait « Sync now » dans le projet Claude.ai `skills`.
+- Colonne « Synchronisé » : ✓ partout — « Sync now » confirmé par l'humain le 11/12/2026.
 
 ## Dernière vérification : 11/12/2026 · sync SDLC-37 (D-SYNC-01)
 `sdlc-project-check.sh` lancé sur une copie jetable : il écrase ce fichier (remontée 11/12-1).
