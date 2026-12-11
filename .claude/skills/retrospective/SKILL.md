@@ -3,7 +3,7 @@ name: retrospective
 description: Analyse des patterns sur plusieurs sprints. Utiliser toutes les ~5 sprints, après un incident majeur, ou quand /wrap-up la recommande ; pas à chaque sprint.
 ---
 # retrospective — SKILL
-<!-- Template SDLC v2.2 · Destination : .claude/skills/retrospective/SKILL.md dans le repo cible -->
+<!-- Template SDLC v2.3 · Destination : .claude/skills/retrospective/SKILL.md dans le repo cible -->
 
 Analyse de patterns sur l'ensemble des sprints complétés.
 Déclencher toutes les ~5 sprints, ou immédiatement après un incident grave.
@@ -183,7 +183,7 @@ Produire un bloc de synthèse :
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 [SDLC_CANDIDATE] JJ/MM-N — [titre]
-→ Fichier cible : [ex: 03-wrap-up-SKILL-TEMPLATE.md]
+→ Fichier cible : [ex: modele/templates/03-wrap-up-SKILL-TEMPLATE.md]
 → Nature : [nouveau champ / règle renforcée / procédure modifiée]
 → Contexte : [2 phrases — pourquoi ce sprint a révélé ce besoin]
 → Proposition concrète : [ce qui devrait changer exactement]

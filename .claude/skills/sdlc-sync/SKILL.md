@@ -3,7 +3,7 @@ name: sdlc-sync
 description: Alignement du projet sur une nouvelle version du modèle SDLC. Utiliser quand le modèle a évolué ou sur demande.
 ---
 # sdlc-sync — SKILL
-<!-- Template SDLC v2.4 · Destination : .claude/skills/sdlc-sync/SKILL.md dans le repo cible -->
+<!-- Template SDLC v2.5 · Destination : .claude/skills/sdlc-sync/SKILL.md dans le repo cible -->
 <!-- Générique — copier tel quel, zéro adaptation -->
 
 Aligne la gouvernance du projet courant sur la version SDLC indiquée dans les sources.
@@ -60,11 +60,12 @@ ls specs/sprint-template.md specs/SPEC.md 2>/dev/null
 regex de poussée forcée du bloc `[UNIVERSEL]` de `08` (option cherchée dans le seul segment
 du push) · `.gitignore` avec `.env`, `.claude/sprint-memory.md`, `.claude/settings.local.json` ·
 frontmatter `name`/`description` de chaque skill · `pre-compact.sh` et ses entrées `PreCompact` ·
-un skill par template `NN-*-SKILL-TEMPLATE.md` du modèle, dont `/help` (`11`, copié tel quel —
-`M-ARCH-11`).
+un skill par skill du modèle (`modele/skills/<nom>/SKILL.md`) et par template de skill
+(`modele/templates/NN-*-SKILL-TEMPLATE.md`), dont `/help` (`modele/skills/help/SKILL.md`, copié tel quel —
+`M-ARCH-11`, `M-ARCH-12`).
 
 **Mémoire de reprise (`M-PROC-55`)** — trois mécanismes, chacun un écart s'il manque :
-skill `.claude/skills/reprise/SKILL.md` (copié de `13-reprise-SKILL-TEMPLATE.md`, adapter seulement
+skill `.claude/skills/reprise/SKILL.md` (copié de `modele/templates/13-reprise-SKILL-TEMPLATE.md`, adapter seulement
 les répertoires de sorties datées de `/reprise init`) · `.claude/reprise.md` dans le `.gitignore` ·
 marqueur `Statut` en ligne 1 des specs `specs/Sprints/sprint-*.md`. Specs sans marqueur → appliquer
 `/reprise` §Amorçage (liste `fichier → statut` soumise à l'humain avant écriture), puis `/reprise init`.

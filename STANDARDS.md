@@ -1,6 +1,6 @@
 # STANDARDS.md — skills · v1.0
 <!-- Template SDLC v2.5 · adapté au dépôt skills au sprint 0 (2026-12-10) -->
-<!-- SDLC version : v2.0+SDLC-36 · aligné le 10/12/2026 -->
+<!-- SDLC version : v2.0+SDLC-37 · aligné le 11/12/2026 -->
 <!-- Absence de ce marqueur = projet antérieur au modèle SDLC générique · voir sdlc-init.sh et docs/MODE-OPERATOIRE.html -->
 
 > Référence technique permanente du dépôt.

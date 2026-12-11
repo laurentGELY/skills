@@ -62,4 +62,6 @@ Réponses en français, concises, sans tics d'écriture IA.
 - Emplacement des skills et schéma de `marketplace.json` : confirmés au sprint 1 (`specs/SPEC.md` §2, §4 ; D-ARCH-01).
 - Colonne « Synchronisé » : ☐ partout tant que l'humain n'a pas fait « Sync now » dans le projet Claude.ai `skills`.
 
-## Dernière vérification : 10/12/2026 · sdlc-project-check.sh
+## Dernière vérification : 11/12/2026 · sync SDLC-37 (D-SYNC-01)
+`sdlc-project-check.sh` lancé sur une copie jetable : il écrase ce fichier (remontée 11/12-1).
+Delta à trancher par l'humain (synchroniser ou exclure) : `README.md`, `skills/epure/NOTICE.md`. Les specs signalées sont couvertes par l'exclusion `specs/Sprints/*.md`.

@@ -142,3 +142,14 @@ Origine : conception d'epure dans le projet Claude.ai « SDLC », 10/12/2026 (d�
 - **Retenu :** supprimer avant de remplacer, mot plus court avant reformulation ; correction jamais plus longue que le passage (deux mots de grammaire au plus) ; aucun intensif de compensation ; dithyrambe, effusion et verbiage traités comme motifs (FR-C8, FR-D4, EN-C7, EN-C8).
 - **Écarté :** reformulations libres.
 - **Justification :** demande utilisateur ; aucun nouveau faux positif sur les 19 templates de calibration.
+
+---
+
+## Alignements SDLC-Sync
+
+## D-SYNC-01 · Alignement SDLC v2.0+SDLC-36 → v2.0+SDLC-37 · 2026-12-11
+- **Appliqués :** skills `sdlc-sync` v2.5 et `retrospective` v2.3 (copies du modèle) ; `wrap-up` v2.5 (version et chemin de `08`) ; chemin cible de la remontée 10/12-3 ; marqueurs de version. Origine : `M-ARCH-12` du modèle (sources déplacées dans `modele/templates/` et `modele/skills/`).
+- **Ignorés :** anciens chemins cités dans `specs/Sprints/sprint-0-bootstrap.md` — spec close, historique.
+- **Laissés :** `wrap-up` (4 déclencheurs locaux, nom du projet Claude.ai) ; `reprise` (commande `ls -t tests/*/`) ; `pre-tool-bash.sh` (durcissements D-HOOK-01 à 09).
+- **Réglages locaux :** aucun.
+- **Remontées :** 11/12-1 (`sdlc-project-check.sh` écrase `docs/CLAUDE_PROJECT.md`), inscrite dans `docs/REMONTEE_SDLC.md`.

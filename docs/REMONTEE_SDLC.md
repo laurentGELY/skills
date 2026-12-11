@@ -27,8 +27,14 @@ proposition : `mkdir -p docs`.
 Constat (banc du sprint 0, commit du wrap-up) : bloc venv sur `$VIRTUAL_ENV` = environnement du hook → venv légitime
 bloqué ; contournements observés exit 0 : `git -C . push --force`, `git push -fu`, continuation `\`, `rm -fr .git`,
 `rm -r -f .git`, `rm -rf .claude`, `pgrep -f -l x` ; faux blocage `rm -rf src-old` ; JSON illisible → exit 0 silencieux.
-Cible : `08-hooks-TEMPLATE.md` §1 · nature : contrôle · proposition : reprendre les durcissements locaux
+Cible : `modele/templates/08-hooks-TEMPLATE.md` §1 · nature : contrôle · proposition : reprendre les durcissements locaux
 (`GIT_PUSH`, `CMDPOS`, recollage `\`) et livrer un banc de test au schéma réel avec le gabarit.
+
+[SDLC_CANDIDATE] 11/12-1 — `sdlc-project-check.sh` écrase un `docs/CLAUDE_PROJECT.md` existant
+Constat : `sdlc-project-check.sh:56` (`cat > "$TARGET"`) réécrit le fichier sans condition après avoir affiché le
+delta → description validée et tables perdues si on suit l'étape D4 de `/sdlc-sync` (lu au sync SDLC-37, script lancé
+sur une copie jetable). Cible : `sdlc-project-check.sh` · nature : procédure · proposition : ne générer le fichier que
+s'il est absent ; sinon, afficher le delta seulement.
 
 ## Remontées en attente
 
@@ -36,7 +42,8 @@ Cible : `08-hooks-TEMPLATE.md` §1 · nature : contrôle · proposition : repren
 |----|-------|---------------|-----------------|--------|
 | 10/12-1 | Smoke test du hook au mauvais schéma | `06-PDR-bootstrap.md`, `MODE-OPERATOIRE.html` | 0 | report à confirmer |
 | 10/12-2 | `mkdir -p doc` dans sdlc-project-check | `sdlc-project-check.sh` | 0 | report à confirmer |
-| 10/12-3 | Gabarit hook : venv, contournements, entrée illisible | `08-hooks-TEMPLATE.md` | 0 | report à confirmer |
+| 10/12-3 | Gabarit hook : venv, contournements, entrée illisible | `modele/templates/08-hooks-TEMPLATE.md` | 0 | report à confirmer |
+| 11/12-1 | `sdlc-project-check.sh` écrase CLAUDE_PROJECT existant | `sdlc-project-check.sh` | hors sprint (sync SDLC-37) | à reporter |
 
 Statuts : à reporter · report à confirmer · non tranché localement. Une remontée traitée (bilan de
 report reçu : adoptée, adaptée, rejetée) est retirée de ce tableau à la rétro.

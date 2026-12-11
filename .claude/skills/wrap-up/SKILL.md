@@ -3,7 +3,7 @@ name: wrap-up
 description: Clôture de sprint. Utiliser quand l'utilisateur dit « clôture », « wrap-up », « fin de sprint », ou quand les tests A et B du sprint sont verts.
 ---
 # wrap-up — SKILL
-<!-- Template SDLC v2.4 · Destination : .claude/skills/wrap-up/SKILL.md dans le repo cible -->
+<!-- Template SDLC v2.5 · Destination : .claude/skills/wrap-up/SKILL.md dans le repo cible -->
 <!-- Adapter uniquement les sections marquées [→ ADAPTER] -->
 
 Procédure de clôture de sprint. Exécuter dans l'ordre strict.
@@ -509,5 +509,5 @@ Sprint Doc                      → CHANGELOG uniquement (zéro code)
 Incident / rollback             → LESSONS_LEARNED §Action proposée prioritaire
 [HOOK_CANDIDATE] en Étape 1     → LESSONS_LEARNED champ Hook candidat → décision différée à /retrospective
 [SDLC_CANDIDATE] en Étape 1     → docs/REMONTEE_SDLC.md (entrée + « Remontées en attente ») · LESSONS : renvoi
-Sprint Fix hook                 → 08-hooks-TEMPLATE.md §1 à synchroniser (schéma, extractions, smoke test)
+Sprint Fix hook                 → modele/templates/08-hooks-TEMPLATE.md §1 à synchroniser (schéma, extractions, smoke test)
 ```
