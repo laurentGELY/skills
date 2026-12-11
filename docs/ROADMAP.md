@@ -7,7 +7,7 @@
 
 | Item | Type | Taille | Statut |
 |------|------|--------|--------|
-| Sprint 1 — skill `epure` + `.claude-plugin/marketplace.json` | Feature | M (à confirmer au PDR) | ⏳ En attente du PDR |
+| — En attente du prochain PDR (candidat : skill `test-hook`) | — | — | ⏳ |
 
 **Règle :** un seul sprint **en exécution** par copie de travail ; un sprint en attente d'un déclencheur reste en §Now avec ⏸ + déclencheur + pointeur `.claude/reprise.md`.
 
@@ -20,7 +20,7 @@
 
 | Item | Type | Taille | Débloque | Bloqué par | Déclencheur |
 |------|------|--------|----------|------------|-------------|
-| Confirmer l'emplacement des skills dans le plugin et le schéma de `marketplace.json` (doc officielle, URL et date) → corriger SPEC §2, QB-3 (`*/skills/*`) et ajouter à QB-2 la vérification `try/except` | Doc | XS | QB-3 fiable | — | ouverture du PDR sprint 1 · observé par : /reprise |
+| Réaligner STANDARDS sur le code réel d'epure : QB-2 ignore les modules voisins d'un même dossier `scripts/` (7 faux positifs au wrap-up du sprint 1) et vérifie le `try/except` de `pypdf`/`docx` ; QB-1 et §Observabilité acceptent la sortie réelle de `run_tests.sh` (`saut`, `Total : N ok · 0 échec(s) · K saut(s)`) ou fixent un format commun. (Emplacement des skills, SPEC §2 et QB-3 `*/skills/*` : confirmés au sprint 1.) | Doc | XS | QB-1/QB-2 fiables | — | prochain commit qui touche un skill (QB-2 lancé par /wrap-up) · observé par : /wrap-up |
 
 **Colonne Déclencheur** (§Next et §Later) : `<déclencheur> · observé par : <script | section | /reprise | personne>`.
 « personne » est autorisé mais visible, et compte comme dette sans maison au wrap-up (`M-PROC-56`).
@@ -81,6 +81,15 @@
 ## Historique — Sprints complétés
 
 <!-- Déplacer ici les sprints terminés depuis §Now, avec leur tableau de livrables -->
+
+### Sprint 1 — Import d'epure 1.2.0, dépôt installable · Feature · S · clos 2026-12-11
+
+| Livrable | État |
+|----------|------|
+| `skills/epure/` 1.2.0 (identique à l'archive + `CHANGELOG.md`) · tag `epure-1.2.0` | ✅ `diff -r` |
+| `tests/epure/` | ✅ `Total : 44 ok · 0 échec(s) · 0 saut(s)` |
+| `.claude-plugin/marketplace.json` + `README.md` (marketplace et copie) | ✅ validate --strict · installation en HOME jetable |
+| D-ARCH-01 + D-EPURE-01 à 12 | ✅ |
 
 ### Sprint 0 — Bootstrap SDLC · Doc · M · clos 2026-12-10
 

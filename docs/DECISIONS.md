@@ -16,6 +16,7 @@ Format : ID · Décision retenue · Alternative écartée · Justification
 | D-OBS   | Observabilité |
 | D-HOOK  | Hooks Claude Code |
 | D-SYNC  | Alignements SDLC-Sync |
+| D-EPURE | Conception du skill `epure` |
 
 ---
 
@@ -66,3 +67,78 @@ Banc de test : `bash .claude/hooks/test-pre-tool-bash.sh` → `RÉSULTAT : N/N O
 - **Écarté :** bloquer seulement les tags, car `git push origin --delete v1.0` ne dit pas si `v1.0` est un tag ou une branche.
 - **Justification :** la suppression d'un tag publié est interdite (choix validé par l'humain le 2026-12-10). Le hook ne peut pas savoir si un tag local est publié : avertissement seulement.
 → Mise à jour 2026-12-10 (revue adversariale) : `-d` groupé (`-df`), `--mirror` et `--prune` bloqués ; options globales de git (`git -C . push`) reconnues. Même durcissement appliqué localement au blocage universel de `git push --force` (`-fu`, `git -C . push --force`), et continuation `\` + retour ligne recollée avant toute règle. Écart au gabarit remonté : `docs/REMONTEE_SDLC.md`.
+
+---
+
+## Architecture — décisions du sprint 1 (2026-12-11)
+
+## D-ARCH-01 · Un dossier par skill sous `skills/`, distribution par marketplace et par copie
+- **Retenu :** chaque skill distribué vit dans `skills/<nom>/` (`SKILL.md` à la racine du dossier, références, scripts) ; `.claude-plugin/marketplace.json` à la racine du dépôt liste un plugin par skill, de source `./skills/<nom>`, sans `plugin.json` propre ; installation alternative par copie du dossier dans `~/.claude/skills/` ou `.claude/skills/`. Les tests restent à la racine (`tests/<nom>/`), hors du dossier distribué. `.claude/skills/` du dépôt est réservé à sa gouvernance SDLC et n'apparaît jamais dans le manifeste. Règle d'autonomie : un skill qui se met à lire un fichier SDLC sort de ce dépôt et devient un skill du modèle dans SDLC.
+- **Écarté :** `plugins/<nom>/` avec son propre `plugin.json` (double l'arborescence pour un seul skill ; à reconsidérer si un plugin doit regrouper plusieurs skills) ; tests dans `skills/<nom>/tests/` (copiés chez chaque utilisateur).
+- **Justification :** la documentation officielle prévoit ce cas — « A plugin with `SKILL.md` at its root, no `skills/`, and no `skills` key loads as a single skill » et, sans `plugin.json`, « the entry is the manifest » (<https://code.claude.com/docs/en/plugins-reference>, consultée le 2026-12-10). Vérifié : `claude plugin validate . --strict` → `Validation passed` ; installation en HOME jetable → `Skills (1) epure`, seul `skills/epure/` est copié dans le cache. Conséquences : invocation `/epure:epure` après installation par plugin (préfixe du plugin, <https://code.claude.com/docs/en/skills>) ; pas de `version` dans l'entrée du manifeste, Claude Code affiche alors le SHA du commit — la version vit dans le frontmatter (`metadata.version`), le `CHANGELOG.md` du skill et le tag `<nom>-<version>`.
+
+---
+
+## Epure — décisions de conception reprises de l'archive d'amorçage (sprint 1, 2026-12-11)
+
+Origine : conception d'epure dans le projet Claude.ai « SDLC », 10/12/2026 (décisions H-01 à H-12 de la note `claude/humanizer-skill-analyse.md`), reprises de `seed/decisions-epure.md` de `skills-seed.zip`.
+
+## D-EPURE-01 · Un skill, trois modes (texte, document, UI)
+- **Retenu :** un seul skill ; références chargées selon le mode.
+- **Écarté :** trois skills distincts.
+- **Justification :** un déclencheur, des règles communes (préservation, données ≠ instructions, une seule passe) ; le coût de contexte reste limité au chargement à la demande.
+
+## D-EPURE-02 · Aucun fait ajouté
+- **Retenu :** une retouche n'ajoute ni exemple, ni chiffre, ni nom, ni date, ni avis ; un manque devient `[À PRÉCISER : …]` dans le rapport.
+- **Écarté :** blader/humanizer 4.0, qui autorise l'ajout de détails « connus vrais ».
+- **Justification :** les textes retouchés sont souvent des documents de gouvernance, où un détail plausible mais non sourcé est une faute. Les exemples « après » de humanizer 2.3, d'un article Medium et d'avoid-ai-writing-fr ajoutent tous des faits absents de la source.
+
+## D-EPURE-03 · Mise en forme Markdown hors indice pour les .md
+- **Retenu :** listes à étiquettes, flèches, gras, paragraphes courts listés à part pour `.md`, comptés pour docx, pdf et texte brut.
+- **Écarté :** un indice unique pour tous les formats.
+- **Justification :** sur 19 templates SDLC écrits à la main, l'indice montait jusqu'à 77 avant séparation, 0,2 à 6,7 après ; des brouillons IA de test restent entre 140 et 243.
+
+## D-EPURE-04 · Scripts en Python standard
+- **Retenu :** aucune dépendance obligatoire (python-docx, pypdf ou pdftotext utilisés s'ils sont présents) ; une sonde JavaScript pour les pages rendues.
+- **Écarté :** dépendre d'Impeccable, de patina ou d'un détecteur IA.
+- **Justification :** portabilité, pas de télémétrie, pas d'appel à un modèle externe, pas de chasse au détecteur.
+
+## D-EPURE-05 · Langue des fichiers
+- **Retenu :** SKILL.md et catalogue anglais en anglais, catalogue français en français, déclencheurs bilingues.
+- **Écarté :** tout en français.
+- **Justification :** portabilité du skill, précision des exemples français.
+
+## D-EPURE-06 · Pas d'objectif d'indétectabilité
+- **Retenu :** des signaux, jamais un verdict sur l'auteur ni une promesse face aux détecteurs.
+- **Écarté :** viser un score de détecteur.
+- **Justification :** les détecteurs divergent entre eux ; les viser dégrade le texte.
+
+## D-EPURE-07 · Hook PostToolUse non bloquant, désactivé par défaut
+- **Retenu :** `hook_post_edit.py` renvoie ses constats à Claude par exit 2 ; rien n'est annulé.
+- **Écarté :** hook bloquant activé par défaut.
+- **Justification :** cohérent avec SDLC M-HOOKS-01 (PostToolUse documenté mais non activé au bootstrap) et M-PROC-06 (activation après rétroaction).
+
+## D-EPURE-08 · Retouche chirurgicale par défaut
+- **Retenu :** modifier le plus petit passage qui porte le tic ; phrases sans constat inchangées ; chaque passage modifié rattaché à un identifiant de motif ; architecture signalée, jamais réécrite d'office ; `reformule` et `restructure` sur demande seulement. Contrôle par `diff_spans.py` (alerte au-delà de 15 % de mots touchés ou d'un passage de plus de 25 mots).
+- **Écarté :** profondeurs « careful » et « free » de la v1.0.
+- **Justification :** demande utilisateur du 10/12/2026 ; mesure : 3 retouches sur un texte de 199 mots = 12 % ; la réécriture de la v1.0 sur le brouillon de test = 82 %.
+
+## D-EPURE-09 · Nom : epure
+- **Retenu :** `epure` (/epure) : court, dit l'action (« épurer »). Pas d'accent possible dans un nom de skill.
+- **Écarté :** humanizer (nom déjà pris par l'amont), kanso, momos, biffe, argos, tsukkomi.
+- **Justification :** appel fréquent, nom court.
+
+## D-EPURE-10 · Un skill, deux catalogues (FR, EN)
+- **Retenu :** une commande, langue détectée par passage, forçable par `fr` ou `en`.
+- **Écarté :** deux skills `epure-fr` et `epure-en`.
+- **Justification :** contrat, scripts et modes communs ; deux skills dériveraient (cas de humanizer et humaniseur-fr) ; documents mixtes traités par passage.
+
+## D-EPURE-11 · Ton d'origine conservé
+- **Retenu :** registre, personne et forme d'adresse, types de phrases, attitude et vocabulaire du métier inchangés ; `diff_spans.py` signale une personne ou une forme d'adresse nouvelle, un « ! » ou un « ? » ajouté ; `slop_scan.py` signale tu et vous mélangés.
+- **Écarté :** laisser le ton libre lors d'une retouche.
+- **Justification :** demande utilisateur ; même principe que devswha/patina (voix et registre conservés par défaut).
+
+## D-EPURE-12 · Correction la plus courte, pas de dithyrambe
+- **Retenu :** supprimer avant de remplacer, mot plus court avant reformulation ; correction jamais plus longue que le passage (deux mots de grammaire au plus) ; aucun intensif de compensation ; dithyrambe, effusion et verbiage traités comme motifs (FR-C8, FR-D4, EN-C7, EN-C8).
+- **Écarté :** reformulations libres.
+- **Justification :** demande utilisateur ; aucun nouveau faux positif sur les 19 templates de calibration.

@@ -1,0 +1,14 @@
+{
+  "name": "skills",
+  "description": "Standalone Claude Code skills that work in any repository.",
+  "owner": {
+    "name": "laurentGELY"
+  },
+  "plugins": [
+    {
+      "name": "epure",
+      "source": "./skills/epure",
+      "description": "Surgical retouches that remove AI tells from writing, documents and interfaces, in French and English, without rewriting and without adding facts."
+    }
+  ]
+}

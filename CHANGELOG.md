@@ -7,6 +7,19 @@ Format : Semantic Versioning adapté aux sprints.
 
 ---
 
+## [1.1] — 2026-12-11 · Sprint 1 · Import d'epure 1.2.0, dépôt installable
+
+- **`skills/epure/`** : epure 1.2.0 importé de `skills-seed.zip` sans modification, plus `CHANGELOG.md` du skill (1.0.0, 1.1.0, 1.2.0) · **`tests/epure/`** : `run_tests.sh` et 15 fixtures
+- **`.claude-plugin/marketplace.json`** : marketplace `skills`, un plugin `epure` de source `./skills/epure` (format vérifié dans la documentation officielle, `claude plugin validate . --strict` → passé)
+- **`README.md`** : nature du dépôt, catalogue, installation par marketplace (`/epure:epure`) et par copie (`/epure`), tests
+- **`docs/DECISIONS.md`** : préfixe `D-EPURE`, D-ARCH-01 (organisation du dépôt, règle d'autonomie), D-EPURE-01 à 12 · **`specs/SPEC.md`** : §2 emplacement des skills vérifié, §3 chemin de `ui_probe.js`, §4 format du manifeste
+- **`.gitignore`** : `skills-seed.zip`, `__pycache__/`
+- **Wrap-up — `docs/ROADMAP.md`** : sprint 1 en historique, ligne §Next réécrite (réalignement de STANDARDS QB-1/QB-2) · **`docs/LESSONS_LEARNED.md`** : entrée sprint 1 · **`docs/DIAGNOSTIC_CMDS.md`** : validation et installation jetable de la marketplace · **`docs/CLAUDE_PROJECT.md`** : hypothèse du sprint 0 levée · **`docs/SESSION_BRIDGE.md`** : entrée sprint 1
+- **Tests** : `run_tests.sh` → `Total : 44 ok · 0 échec(s) · 0 saut(s)` · `claude plugin validate . --strict` → passé · installation par marketplace dans un HOME jetable → `Skills (1) epure` · QB-1 OK · QB-3 → aucune ligne · QB-2 → 7 faux positifs (imports entre scripts voisins) · banc du hook → `RÉSULTAT : 54/54 OK`
+
+**Corrections ajustées vs spec** — `specs/SPEC.md` corrigé hors surface du PDR (§2, §4 sur aval ; §3 chemin de `ui_probe.js`) · `__pycache__/` ajouté au `.gitignore` après sa recopie depuis l'extraction · pas de `version` dans l'entrée du manifeste (Claude Code affiche le SHA du commit) · dates de 1.0.0 et 1.1.0 absentes du `CHANGELOG.md` du skill (inconnues) · forme courte `/epure` après installation par plugin non vérifiée
+  - Fichiers à relire dans Claude.ai : `specs/SPEC.md`, `docs/DECISIONS.md`, `docs/ROADMAP.md`, `docs/LESSONS_LEARNED.md`
+
 ## [1.0] — 2026-12-10 · Sprint 0 · Bootstrap SDLC
 
 - **`CLAUDE.md` v1.0** : instructions permanentes Claude Code — §Rôle (recueil de skills autonomes, frontières autonomie et gouvernance), §Limites bash, `.env` N/A, §Démarrage étape 3 (état skills, catalogue, dépendances optionnelles, tests, banc du hook)

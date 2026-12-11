@@ -31,7 +31,7 @@ rédiger les PDR de sprint et à arbitrer les décisions ; l'exécution se fait 
 | docs/DIAGNOSTIC_CMDS.md | Archive opérationnelle, utile côté Claude Code seulement |
 
 ## Gaps (avis Claude, sprint 0)
-- Emplacement des skills dans l'arborescence d'un plugin et schéma de `marketplace.json` : hypothèse à confirmer au sprint 1 (`specs/SPEC.md` §2).
+- Emplacement des skills et schéma de `marketplace.json` : confirmés au sprint 1 (`specs/SPEC.md` §2, §4 ; D-ARCH-01).
 - Colonne « Synchronisé » : ☐ partout tant que l'humain n'a pas fait « Sync now » dans le projet Claude.ai `skills`.
 
 ## Dernière vérification : 10/12/2026 · sdlc-project-check.sh

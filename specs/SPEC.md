@@ -40,14 +40,15 @@ Trois zones dans le dépôt ; seule la distribution sort du dépôt :
 ```
 skills/
 ├── .claude-plugin/marketplace.json   # catalogue — configuration principale (sprint 1)
-├── <emplacement des skills>/epure/   # SKILL.md · references/*.md · scripts/*.py · ui_probe.js
+├── skills/epure/                     # SKILL.md · CHANGELOG.md · NOTICE.md · references/*.md · scripts/ (*.py, ui_probe.js)
 ├── tests/epure/                      # run_tests.sh · fixtures/
 └── (gouvernance)                     # CLAUDE.md · STANDARDS.md · docs/ · specs/ · .claude/
 ```
 
-**Hypothèse non vérifiée (sprint 0) :** l'emplacement exact des skills dans l'arborescence d'un
-plugin de marketplace et le schéma de `marketplace.json`. À confirmer au sprint 1 contre la
-documentation officielle de Claude Code (URL et date citées), puis à corriger ici.
+**Emplacement vérifié (sprint 1) :** un dossier par skill sous `skills/` ; chaque plugin du
+manifeste a pour source `./skills/<nom>`, dossier sans `plugin.json` dont le `SKILL.md` racine
+est chargé comme skill unique (<https://code.claude.com/docs/en/plugins-reference>, consultée le
+2026-12-10 ; `claude plugin validate . --strict` → `Validation passed`). Décision : D-ARCH-01.
 
 ---
 
@@ -58,7 +59,7 @@ documentation officielle de Claude Code (URL et date citées), puis à corriger 
 | `epure/SKILL.md` | Point d'entrée lu par Claude Code : quand déclencher, procédure de retouche | aucune |
 | `epure/references/*.md` | Règles anti-« AI slop » FR/EN, chargées à la demande | aucune |
 | `epure/scripts/*.py` | Extraction et contrôles déterministes sur `.md`/`.docx`/`.pdf` | Python 3, bibliothèque standard ; optionnel : `pdftotext`, `pypdf`, `python-docx` |
-| `epure/ui_probe.js` | Relevé du texte d'une interface, exécuté dans un navigateur | navigateur — jamais Node |
+| `epure/scripts/ui_probe.js` | Relevé du texte d'une interface, exécuté dans un navigateur | navigateur — jamais Node |
 | `tests/epure/run_tests.sh` | Tests du skill sur fixtures | bash, python3 |
 
 Liste indicative avant le sprint 1 : elle est réécrite sur le code réel. Modules partagés : `STANDARDS.md` §Modules partagés.
@@ -69,7 +70,12 @@ Liste indicative avant le sprint 1 : elle est réécrite sur le code réel. Modu
 
 - **`SKILL.md`** : frontmatter YAML (`name`, `description`) puis instructions Markdown. La
   `description` décide du déclenchement : elle dit quand utiliser le skill.
-- **`marketplace.json`** : catalogue des plugins de la marketplace — schéma à confirmer (§2).
+- **`marketplace.json`** : catalogue des plugins de la marketplace. Champs obligatoires `name`,
+  `owner` (objet, `name` obligatoire), `plugins` ; chaque plugin : `name`, `source` relative
+  commençant par `./` (résolue depuis la racine du dépôt), `description`. Pas de `version` : la
+  version vit dans le frontmatter du skill, son `CHANGELOG.md` et le tag git
+  (<https://code.claude.com/docs/en/plugins/marketplace-reference>, consultée le 2026-12-10).
+  Invocation après installation par plugin : `/<plugin>:<skill>` (`/epure:epure`) ; après copie : `/epure`.
 - **Scripts** : appel en ligne de commande (`python3 <script>.py <fichier>`), résultat sur stdout,
   diagnostics et `AVERTISSEMENT : …` sur stderr, exit non nul en cas d'échec.
 - **Dépendance optionnelle absente** : repli annoncé sur stderr (ex. `.pdf` sans `pdftotext` ni

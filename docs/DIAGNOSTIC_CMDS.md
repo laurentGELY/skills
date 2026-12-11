@@ -37,3 +37,9 @@ Date : 10/12/2026
 Commande : `printf 'pas du json' | bash .claude/hooks/pre-tool-bash.sh; echo "rc=$?"`
 Résultat observé : rc=0, aucun message
 Conclusion : une entrée illisible donne une commande vide et exit 0 ; un test rapide doit inclure un cas qui doit être bloqué (exit 2).
+
+## Symptôme : le manifeste de marketplace est-il valide et installable ?
+Date : 11/12/2026
+Commande : `claude plugin validate . --strict; echo "exit=$?"` puis, dans un HOME jetable : `H=$(mktemp -d); (export HOME=$H; claude plugin marketplace add ./ && claude plugin install epure@skills && claude plugin details epure@skills); rm -rf $H`
+Résultat observé : `✔ Validation passed`, exit 0 ; `Skills (1) epure`, cache = dossier `skills/epure/` seul ; une copie cassée (sans `owner`, source `../`) → 3 erreurs, exit 1
+Conclusion : format du manifeste confirmé sans toucher à la configuration réelle de l'utilisateur ; la validation seule ne détecte pas un dossier source manquant (doc officielle), d'où l'installation jetable.
