@@ -1,5 +1,5 @@
 # Hooks Claude Code — Template Python · v1.0
-<!-- Template SDLC v1.7 · Destination : .claude/hooks/ dans le repo cible -->
+<!-- Template SDLC v1.8 · Destination : .claude/hooks/ dans le repo cible -->
 <!-- Généré au bootstrap · Complété au fil des sprints via boucle LESSONS_LEARNED -->
 
 > Les hooks rendent certaines règles non-négociables — indépendamment de la mémoire du modèle.
@@ -57,16 +57,41 @@ Grep de validation post-adaptation : `grep "\[ACTIVER" .claude/hooks/pre-tool-ba
 #
 # Le JSON d'entrée arrive sur stdin (schéma réel confirmé Sprint SDLC-18, M-HOOKS-05) :
 #   {"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"..."}}
+# Le hook lit le texte de la commande sans l'exécuter : un filet, pas un confinement (§4).
 # Historique des règles : docs/DECISIONS.md §D-HOOK-XX
 
 set -euo pipefail
 
-# Lire la commande depuis stdin (JSON Claude Code)
 INPUT=$(cat)
+
+# [UNIVERSEL] Entrée illisible — refusée (M-HOOKS-10) : un hook qui ne lit pas son entrée ne protège
+# rien (M-HOOKS-05). Illisible : pas du JSON, python3 absent, tool_name absent, ou Bash sans
+# tool_input.command. Échappatoire réservée à l'humain : lancer Claude Code avec
+# SDLC_HOOK_ENTREE_ILLISIBLE=avertir (le hook hérite de l'environnement de Claude Code).
+ENTREE=$(echo "$INPUT" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+outil = data.get('tool_name')
+lisible = isinstance(outil, str) and (outil != 'Bash' or isinstance(data.get('tool_input', {}).get('command'), str))
+print('lisible' if lisible else 'illisible')
+" 2>/dev/null || echo "illisible")
+if [ "$ENTREE" != "lisible" ]; then
+  if [ "${SDLC_HOOK_ENTREE_ILLISIBLE:-}" = "avertir" ]; then
+    echo "AVERTISSEMENT : entrée du hook illisible, commande non vérifiée (SDLC_HOOK_ENTREE_ILLISIBLE=avertir)." >&2
+    exit 0
+  fi
+  echo "BLOQUÉ : entrée du hook illisible (JSON invalide, schéma inattendu ou python3 absent) : aucune règle ne peut s'appliquer." >&2
+  echo "Humain, hors session : corriger la cause, ou relancer Claude Code avec SDLC_HOOK_ENTREE_ILLISIBLE=avertir (08-hooks §1, M-HOOKS-10)." >&2
+  exit 2
+fi
+
+# Lire la commande ; continuation « \ + retour ligne » recollée : grep lit ligne par ligne, une option
+# passée à la ligne suivante échapperait à toutes les règles (remontée skills 10/12-3)
 CMD=$(echo "$INPUT" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
-print(data.get('tool_input', {}).get('command', ''))
+cmd = data.get('tool_input', {}).get('command', '').replace(chr(92) + chr(10), ' ')
+sys.stdout.buffer.write(cmd.encode('utf-8', 'replace'))  # jamais d'échec d'encodage : CMD vide = règles muettes
 " 2>/dev/null || echo "")
 TOOL_NAME=$(echo "$INPUT" | python3 -c "
 import sys, json
@@ -78,30 +103,40 @@ print(data.get('tool_name', ''))
 # Chaque blocage doit avoir une entrée dans docs/DECISIONS.md (préfixe D-HOOK-XX)
 
 # [UNIVERSEL] git push --force — destructif sur l'historique partagé
-# Option cherchée dans le seul segment du push (pas au-delà de ; & |) : bloque --force et -f
-# n'importe où dans ce segment, --force-with-lease et la forme +refspec ; laisse passer
-# « git push … && git worktree remove --force … » et « git push …; rm -f … » (ELAG-1b, M-ARCH-10).
-if echo "$CMD" | grep -qE 'git\s+push\b[^;&|]*(\s(--force|-f)\b|\s\+[^[:space:]])'; then
+# Option cherchée dans le seul segment du push (pas au-delà de ; & |) : bloque --force, -f même
+# groupé (-fu), --force-with-lease et la forme +refspec, y compris après les options globales de git
+# (git -C . push) ; laisse passer « git push … && git worktree remove --force … » et
+# « git push …; rm -f … » (ELAG-1b, M-ARCH-10 ; durcissement repris du dépôt skills, M-HOOKS-10).
+GIT_PUSH='git(\s+-[^[:space:]]+(\s+[^-[:space:]][^[:space:]]*)?)*\s+push\b'
+if echo "$CMD" | grep -qE "${GIT_PUSH}[^;&|]*(\s(--force|-[a-zA-Z]*f[a-zA-Z]*)\b|\s\+[^[:space:]])"; then
   echo "BLOQUÉ : git push --force interdit." >&2
   echo "Utiliser git revert pour annuler un commit déjà poussé." >&2
   exit 2
 fi
 
-# [UNIVERSEL] rm -rf sur racine projet ou dossiers critiques
-if echo "$CMD" | grep -qE 'rm\s+-rf\s+(/|\./)?(\.git|src|data|db|scripts)\b'; then
-  echo "BLOQUÉ : rm -rf sur dossier critique détecté." >&2
+# [UNIVERSEL] rm récursif sur la racine, le dépôt, .claude ou un dossier critique (M-HOOKS-10)
+# Options avant la cible, dans tout ordre (-rf, -fr, -r -f, -R, --recursive) ; cible avec ./ ou / devant,
+# / final, guillemets ou redirection collée ; « src-old » n'est pas « src ». / ~ . * .git .claude restent toujours.
+# Sous-chemins couverts pour .git et les dossiers critiques (.git/hooks, src/*), pas pour .claude.
+DOSSIERS_CRITIQUES='src|data|db|scripts'  # dossiers propres au projet — décision D-HOOK-XX
+RM_CIBLE="(/|/\*|~|\.|\*|\.claude|(\.git|${DOSSIERS_CRITIQUES})(/[^[:space:];&|)<>\`\"']*)?)"
+if echo "$CMD" | grep -qE "(^|[;&|\\(\`\"'[:space:]/])rm\s+([^;&|]*\s)?(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)\s+([^;&|]*\s)?[\"']?(\./|/)?${RM_CIBLE}/?[\"']?([[:space:];&|)<>\`]|\$)"; then
+  echo "BLOQUÉ : rm récursif sur la racine, le dépôt ou un dossier critique." >&2
   echo "Supprimer les fichiers individuellement ou demander confirmation." >&2
   exit 2
 fi
 
 # [UNIVERSEL] pkill -f / pgrep -f à motif non ancré — -f compare le motif à toute la ligne de
 # commande : il attrape des processus étrangers, la session Claude Code comprise (M-HOOKS-09, S56-3)
+# Une option placée entre -f et le motif (pgrep -f -l x) ne masque plus le motif ; la valeur d'une
+# option courte (-u root, -P 123) n'est pas prise pour le motif (M-HOOKS-10).
+PGREP_OPT='(-[a-zA-Z]*[uUPgGstdFOr]\s+[^[:space:]]+|-[a-zA-Z]*[^[:space:]uUPgGstdFOr]|--[^[:space:]]+)'
 if echo "$CMD" | grep -qE '(^|[;&|[:space:](`/])pkill\b[^;&|]*\s(-[a-zA-Z0-9]*f[a-zA-Z0-9]*|--full)\b'; then
   echo "BLOQUÉ : pkill -f interdit (motif comparé à toute la ligne de commande)." >&2
   echo "Relever le PID avec un motif ancré (pgrep -f '^motif'), puis kill <PID>." >&2
   exit 2
 fi
-if echo "$CMD" | grep -qE "(^|[;&|[:space:](\`/])pgrep\b[^;&|]*\s(-[a-zA-Z0-9]*f[a-zA-Z0-9]*|--full)\s+['\"]?[^'\"^[:space:]-]"; then
+if echo "$CMD" | grep -qE "(^|[;&|[:space:](\`/])pgrep\b[^;&|]*\s(-[a-zA-Z0-9]*f[a-zA-Z0-9]*|--full)(\s+${PGREP_OPT})*\s+['\"]?[^'\"^[:space:]-]"; then
   echo "BLOQUÉ : pgrep -f avec un motif non ancré par ^." >&2
   echo "Ancrer le motif : pgrep -f '^python3 scripts/x.py'." >&2
   exit 2
@@ -117,14 +152,18 @@ fi
 #   exit 2
 # fi
 
-# [ACTIVER si politique venv obligatoire] pip install hors venv
-# Décommenter si tout pip install doit se faire dans un venv activé.
+# [ACTIVER si politique venv obligatoire] pip install hors du venv .venv/
+# Décommenter si tout pip install doit passer par le venv du projet.
+# $VIRTUAL_ENV n'est pas testé : c'est l'environnement du hook, pas celui de la commande (chaque
+# appel Bash part d'un shell neuf) — il bloquait aussi le venv légitime (remontée skills 10/12-3).
+# La commande elle-même doit passer par .venv/bin/ (pip, python ou activate). Limite connue :
+# « .venv/bin/pip install a && pip install b » passe (exemption sur toute la commande).
 # → Documenter dans DECISIONS.md §D-HOOK-02
 #
-# if echo "$CMD" | grep -qE 'pip(3)?\s+install\s+[^-]'; then
-#   if [ -z "${VIRTUAL_ENV:-}" ]; then
-#     echo "BLOQUÉ : pip install hors venv détecté." >&2
-#     echo "Activer le venv du projet avant d'installer des dépendances." >&2
+# if echo "$CMD" | grep -qE '(^|[;&|(`"'"'"'[:space:]/])(pip[0-9.]*|python[0-9.]*\s+-m\s+pip)\s+install\b'; then
+#   if ! echo "$CMD" | grep -qE '(^|[;&|(`[:space:]])(\./)?\.venv/bin/(pip[0-9.]*|python[0-9.]*|activate)\b'; then
+#     echo "BLOQUÉ : pip install hors du venv .venv/." >&2
+#     echo "Passer par .venv/bin/pip (ou source .venv/bin/activate && pip …)." >&2
 #     exit 2
 #   fi
 # fi
@@ -200,15 +239,38 @@ exit 0
 ```
 <!-- hook:pre-tool-bash:fin -->
 
+**Entrée illisible (M-HOOKS-10).** Le hook refuse (exit 2) ce qu'il ne peut pas lire : JSON invalide,
+`python3` absent, `tool_name` absent, ou outil Bash sans `tool_input.command`. Si toute commande est
+refusée avec « entrée du hook illisible », la session est verrouillée sur les outils couverts par le
+matcher : l'humain corrige la cause hors session, ou relance Claude Code avec
+`SDLC_HOOK_ENTREE_ILLISIBLE=avertir claude` (avertissement, commande non vérifiée). En dernier recours :
+`"disableAllHooks": true` dans `.claude/settings.local.json`, retiré ensuite.
+
+**Limites connues** (le hook lit le texte, §4) : un motif cité dans un texte (message de commit, `echo`) est
+bloqué — passer par un fichier (`git commit -F`) ; `git rm -r --cached .` et `git rm -r src/x` sont bloqués ;
+passent : `rm -rf .claude/hooks` ou `.claude/*`, `rm` appelé par une variable (`$RM -rf .git`), une option après la
+cible (`rm .git -rf`), le dépôt désigné par `..` ou un chemin absolu, `find … -delete`, une option de push entre
+guillemets (`git push origin "+main"`).
+
 ---
 
 ## 2. `.claude/settings.json`
 
-Copier tel quel — déclare le hook PreToolUse sur Bash.
-Ne pas modifier sauf ajout d'un PostToolUse (voir §PostToolUse ci-dessous).
+Copier tel quel — déclare le hook PreToolUse sur Bash, et une deuxième couche `permissions.deny` sur la
+poussée forcée (M-HOOKS-10). Les règles `deny` sont appliquées par Claude Code quel que soit le résultat du
+hook ; elles ne voient que la forme courante (`git push …`) : `git -C . push --force` ou `-uf` ne sont
+arrêtés que par le hook. Ne pas modifier sauf ajout d'un PostToolUse (voir §PostToolUse ci-dessous).
 
 ```json
 {
+  "permissions": {
+    "deny": [
+      "Bash(git push *--force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push * +*)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -464,7 +526,10 @@ chemins relatifs contre ce mauvais répertoire et déclencher un faux blocage. T
 - [ ] `settings.json` : hook PreToolUse Bash déclaré
 - [ ] `settings.local.json` : fichier créé (vide ou avec premières permissions)
 - [ ] Grep de validation : `grep "\[ACTIVER" .claude/hooks/pre-tool-bash.sh` → zéro résultat
-- [ ] Test smoke : `echo '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"echo ok"}}' | bash .claude/hooks/pre-tool-bash.sh` → exit 0
+- [ ] Test smoke, un cas permis et un cas bloqué (un hook qui ne lit pas sa commande passerait le premier seul) :
+  `echo '{"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"echo ok"}}' | bash .claude/hooks/pre-tool-bash.sh; echo $?` → `0` ;
+  `echo '{"tool":"bash","input":{"command":"echo ok"}}' | bash .claude/hooks/pre-tool-bash.sh; echo $?` → `2` (ancien schéma refusé, M-HOOKS-10)
+- [ ] `settings.json` : `permissions.deny` présent (4 règles de §2)
 
 ---
 

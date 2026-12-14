@@ -21,6 +21,7 @@
 | Item | Type | Taille | Débloque | Bloqué par | Déclencheur |
 |------|------|--------|----------|------------|-------------|
 | Réaligner STANDARDS sur le code réel d'epure : QB-2 ignore les modules voisins d'un même dossier `scripts/` (7 faux positifs au wrap-up du sprint 1) et vérifie le `try/except` de `pypdf`/`docx` ; QB-1 et §Observabilité acceptent la sortie réelle de `run_tests.sh` (`saut`, `Total : N ok · 0 échec(s) · K saut(s)`) ou fixent un format commun. (Emplacement des skills, SPEC §2 et QB-3 `*/skills/*` : confirmés au sprint 1.) | Doc | XS | QB-1/QB-2 fiables | — | prochain commit qui touche un skill (QB-2 lancé par /wrap-up) · observé par : /wrap-up |
+| `/sdlc-sync` complet SDLC-37 → SDLC-45 : étapes de `/wrap-up`, autres gabarits, marqueur `SDLC version` de `CLAUDE.md` (le sprint 2 n'a repris que le hook, `deny` et `08`) | Doc | S | gouvernance à jour | — | `grep -m1 'SDLC version' CLAUDE.md` affiche encore SDLC-37 · observé par : `../SDLC/sdlc-inventaire.sh` (colonne version) |
 
 **Colonne Déclencheur** (§Next et §Later) : `<déclencheur> · observé par : <script | section | /reprise | personne>`.
 « personne » est autorisé mais visible, et compte comme dette sans maison au wrap-up (`M-PROC-56`).
@@ -81,6 +82,14 @@
 ## Historique — Sprints complétés
 
 <!-- Déplacer ici les sprints terminés depuis §Now, avec leur tableau de livrables -->
+
+### Sprint 2 — Report SDLC-45 : hook du modèle, 4 remontées soldées · Fix · S · clos 2026-12-14
+
+| Livrable | État |
+|----------|------|
+| Hook 1.3.0 + banc | ✅ `RÉSULTAT : 69/69 OK` · inventaire `6/6 · témoins OK` |
+| `permissions.deny` (4 règles) · `hooks-reference.md` = `08` v1.8 | ✅ `cmp` |
+| D-HOOK-10 · file de remontées vide, bilan au CHANGELOG | ✅ |
 
 ### Sprint 1 — Import d'epure 1.2.0, dépôt installable · Feature · S · clos 2026-12-11
 

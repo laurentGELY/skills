@@ -4,6 +4,11 @@
 
 ## §Actif
 
+### Sprint 2 — report-sdlc-45 · 2026-12-14
+**Commit :** commit `fix(hooks)` de wrap-up (`git log --oneline -1 --grep 'fix(hooks)'`)
+**Bloquants en suspens :** aucun
+**Fil fonctionnel :** le hook Bash 1.3.0 porte les blocs `[UNIVERSEL]` du modèle SDLC-45 et garde D-HOOK-01 à 10 ; son banc doit rester à `N/N OK` et l'inventaire SDLC à `6/6 · témoins OK`. Si toute commande est refusée avec « entrée du hook illisible », l'humain relance `SDLC_HOOK_ENTREE_ILLISIBLE=avertir claude` ; le reste du modèle est encore à SDLC-37 (ROADMAP §Next).
+
 ### Sprint 1 — import-epure · 2026-12-11
 **Commit :** commit `feat(epure)` de wrap-up, tagué `epure-1.2.0` (`git log --oneline -1 epure-1.2.0`)
 **Bloquants en suspens :** aucun

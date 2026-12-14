@@ -38,3 +38,8 @@ Dernière /retrospective : —
 **Processus :** RAS (rétrospective humaine). Piège : un test lancé dans la copie extraite y crée `__pycache__`, recopié ensuite par `cp -a` ; `diff -r` final fait sur une extraction neuve.
 **Lien pattern :** aucun.
 **Action proposée :** réaligner STANDARDS QB-1, QB-2 et §Observabilité sur le code réel → ROADMAP §Next → décision : [en attente]
+
+### Sprint 2 — 14/12/2026 — Report SDLC-45 : hook du modèle, 4 remontées soldées
+**Code :** l'ancien hook échoue sur 11 des 69 cas du nouveau banc ; le refus d'une entrée illisible rend faux tout test écrit avec l'ancien schéma JSON (banc et `DIAGNOSTIC_CMDS.md` corrigés). Bilan des remontées : 10/12-1 adoptée (`06` critère 4, `MODE-OPERATOIRE.html`, `08` §Critères) · 10/12-2 adoptée (`sdlc-project-check.sh`) · 10/12-3 adaptée (`08` v1.8, `M-HOOKS-10` ; banc non livré avec le gabarit, décision humaine du 14/12/2026, `CMDPOS` non repris) · 11/12-1 adoptée (`sdlc-project-check.sh`, `M-PROC-24`).
+**Processus :** RAS (rétrospective humaine).
+**Lien pattern :** aucun.

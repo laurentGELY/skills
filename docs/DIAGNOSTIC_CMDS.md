@@ -37,6 +37,13 @@ Date : 10/12/2026
 Commande : `printf 'pas du json' | bash .claude/hooks/pre-tool-bash.sh; echo "rc=$?"`
 Résultat observé : rc=0, aucun message
 Conclusion : une entrée illisible donne une commande vide et exit 0 ; un test rapide doit inclure un cas qui doit être bloqué (exit 2).
+→ Mise à jour 14/12/2026 (sprint 2) : depuis le hook 1.3.0, la même commande donne rc=2 et « BLOQUÉ : entrée du hook illisible » (`M-HOOKS-10` du modèle SDLC).
+
+## Symptôme : le hook est-il à niveau avec le modèle SDLC ?
+Date : 14/12/2026
+Commande : `bash ../SDLC/sdlc-inventaire.sh .. | grep -F '| `skills` | dépôt |'`
+Résultat observé : `2/6 · témoins OK` avant le sprint 2, `6/6 · témoins OK` après
+Conclusion : moins de 6/6 = un contournement connu du modèle passe encore ; comparer les blocs `[UNIVERSEL]` du hook à `.claude/hooks/hooks-reference.md` §1.
 
 ## Symptôme : le manifeste de marketplace est-il valide et installable ?
 Date : 11/12/2026

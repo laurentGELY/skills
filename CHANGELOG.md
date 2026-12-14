@@ -7,6 +7,19 @@ Format : Semantic Versioning adapté aux sprints.
 
 ---
 
+## [1.2] — 2026-12-14 · Sprint 2 · Report SDLC-45 : hook du modèle, 4 remontées soldées
+
+- **`.claude/hooks/pre-tool-bash.sh` v1.3.0** : blocs `[UNIVERSEL]` repris du modèle v2.0+SDLC-45 (`08` v1.8, `M-HOOKS-10`) — entrée illisible refusée, `rm` récursif sous toutes ses formes d'options, `pgrep -f` suivi d'une option ; dossiers protégés `skills|specs|docs` (D-HOOK-10) ; règles D-HOOK-01 à 09 inchangées
+- **`.claude/hooks/test-pre-tool-bash.sh`** : 13 cas `rm`/`pgrep` et 3 cas d'entrée brute ; l'ancien schéma `{"tool","input"}` est désormais attendu refusé
+- **`.claude/settings.json`** : `permissions.deny`, 4 règles contre le push forcé (valeur précédente : aucune clé `permissions`)
+- **`.claude/hooks/hooks-reference.md`** : copie du gabarit `08` v1.8
+- **`docs/REMONTEE_SDLC.md`** : file vidée, bilan reçu — 10/12-1 adoptée (`06` critère 4, `MODE-OPERATOIRE.html`, `08` §Critères) · 10/12-2 adoptée (`sdlc-project-check.sh`) · 10/12-3 adaptée (`08` v1.8, `M-HOOKS-10` ; banc non livré avec le gabarit, décision humaine du 14/12/2026, `CMDPOS` non repris) · 11/12-1 adoptée (`sdlc-project-check.sh`, `M-PROC-24`)
+- **`docs/DECISIONS.md`** : D-HOOK-10, mises à jour sous D-HOOK-02 et D-HOOK-09 · **`docs/DIAGNOSTIC_CMDS.md`** : entrée illisible → rc=2, commande d'inventaire · **`docs/ROADMAP.md`** : sprint 2 en historique, `/sdlc-sync` vers SDLC-45 en §Next · **`docs/LESSONS_LEARNED.md`**, **`docs/SESSION_BRIDGE.md`** : entrées sprint 2
+- **Tests** : banc du hook → `RÉSULTAT : 69/69 OK` (58/69 avec l'ancien hook) · inventaire SDLC → `6/6 · témoins OK` · refus réel observé en session (`pgrep -f` non ancré) · `run_tests.sh` → `Total : 44 ok · 0 échec(s) · 0 saut(s)`
+
+**Corrections ajustées vs spec** — `docs/DIAGNOSTIC_CMDS.md` ajouté à la portée (aval humain du 14/12/2026) : il décrivait rc=0 sur une entrée illisible
+  - Fichiers à relire dans Claude.ai : `docs/DECISIONS.md`, `docs/ROADMAP.md`, `docs/LESSONS_LEARNED.md`, `docs/REMONTEE_SDLC.md`, `CHANGELOG.md`
+
 ## [1.1] — 2026-12-11 · Sprint 1 · Import d'epure 1.2.0, dépôt installable
 
 - **`skills/epure/`** : epure 1.2.0 importé de `skills-seed.zip` sans modification, plus `CHANGELOG.md` du skill (1.0.0, 1.1.0, 1.2.0) · **`tests/epure/`** : `run_tests.sh` et 15 fixtures

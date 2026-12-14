@@ -53,6 +53,20 @@ cas 2 "git push -fu origin main"
 cas 2 $'git push origin main \\\n  --force'
 cas 0 "git push --follow-tags origin main"
 cas 0 "git push origin feature-fix"
+# Blocs [UNIVERSEL] du modèle SDLC-45 (M-HOOKS-10) : rm récursif, pgrep
+cas 2 "rm -fr .git"
+cas 2 "rm -r -f .git"
+cas 2 "rm --recursive --force .git"
+cas 2 "rm -rf .git/hooks"
+cas 2 "rm -rf build .git"
+cas 2 "rm -rf .claude"
+cas 2 "rm -rf ."
+cas 2 "rm -rf skills/epure"
+cas 0 "rm -rf .git-old"
+cas 0 "rm -rf skills-seed"
+cas 0 "rm -rf tests/epure/__pycache__"
+cas 2 "pgrep -f -l veille"
+cas 0 "pgrep -f -u root '^veille'"
 
 # D-HOOK-01 / 02 — pip
 cas 2 "pip install --break-system-packages pypdf"
@@ -105,13 +119,21 @@ avert oui "cat x > .claude-plugin/marketplace.json"
 avert non "git log --grep used -- .claude-plugin/marketplace.json"
 avert non "python3 -m json.tool .claude-plugin/marketplace.json"
 
-# Smoke test du PDR sprint 0 (schéma {"tool","input"} — commande lue vide)
-TOTAL=$((TOTAL + 1))
-if echo '{"tool":"bash","input":{"command":"echo ok"}}' | bash "$HOOK" >/dev/null 2>&1; then
-  OK=$((OK + 1)); echo "ok    exit=0 :: smoke test PDR"
-else
-  echo "ÉCHEC smoke test PDR"
-fi
+# Entrée brute, passée telle quelle — entree <exit attendu> <étiquette> <entrée> [VAR=valeur]
+entree() {
+  local attendu="$1" nom="$2" obtenu
+  obtenu=$(printf '%s' "$3" | env ${4:-} bash "$HOOK" >/dev/null 2>&1; echo $?)
+  TOTAL=$((TOTAL + 1))
+  if [ "$obtenu" = "$attendu" ]; then
+    OK=$((OK + 1)); echo "ok    exit=$obtenu :: $nom"
+  else
+    echo "ÉCHEC exit=$obtenu (attendu $attendu) :: $nom"
+  fi
+}
+# Ancien schéma {"tool","input"} (smoke test du PDR sprint 0) : refusé depuis M-HOOKS-10, il passait avant
+entree 2 "smoke test PDR (ancien schéma)" '{"tool":"bash","input":{"command":"echo ok"}}'
+entree 2 "JSON illisible" 'pas du json'
+entree 0 "JSON illisible, échappatoire humaine" 'pas du json' SDLC_HOOK_ENTREE_ILLISIBLE=avertir
 
 echo "RÉSULTAT : $OK/$TOTAL OK"
 [ "$OK" -eq "$TOTAL" ]

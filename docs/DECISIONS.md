@@ -34,6 +34,7 @@ Banc de test : `bash .claude/hooks/test-pre-tool-bash.sh` → `RÉSULTAT : N/N O
 - **Écarté :** le test `$VIRTUAL_ENV` du gabarit. Il lit l'environnement du hook, pas celui de la commande : il bloquait `source .venv/bin/activate && pip install …` et `.venv/bin/pip install …` (exit 2 observé au banc du sprint 0), et son motif `install\s+[^-]` laissait passer `-r` et `--user`.
 - **Justification :** même politique que D-HOOK-01. Limite connue : `.venv/bin/pip install a && pip install b` passe.
 → Mise à jour 2026-12-10 (revue adversariale du sprint 0) : pip appelé par un chemin (`/usr/bin/pip`) ou avec version (`pip3.12`) est désormais détecté ; `uv pip install` est bloqué par prudence.
+→ Mise à jour 2026-12-14 (sprint 2) : durcissement adopté par le modèle SDLC (`M-HOOKS-10`, SDLC-45) ; son gabarit ne teste plus `$VIRTUAL_ENV`. Règle locale inchangée.
 
 ## D-HOOK-03 · npm, npx, yarn bloqués · activé, élargi
 - **Retenu :** blocage de toute sous-commande npm/npx/yarn en position de commande.
@@ -67,6 +68,12 @@ Banc de test : `bash .claude/hooks/test-pre-tool-bash.sh` → `RÉSULTAT : N/N O
 - **Écarté :** bloquer seulement les tags, car `git push origin --delete v1.0` ne dit pas si `v1.0` est un tag ou une branche.
 - **Justification :** la suppression d'un tag publié est interdite (choix validé par l'humain le 2026-12-10). Le hook ne peut pas savoir si un tag local est publié : avertissement seulement.
 → Mise à jour 2026-12-10 (revue adversariale) : `-d` groupé (`-df`), `--mirror` et `--prune` bloqués ; options globales de git (`git -C . push`) reconnues. Même durcissement appliqué localement au blocage universel de `git push --force` (`-fu`, `git -C . push --force`), et continuation `\` + retour ligne recollée avant toute règle. Écart au gabarit remonté : `docs/REMONTEE_SDLC.md`.
+→ Mise à jour 2026-12-14 (sprint 2) : durcissements du push forcé et de la continuation `\` adoptés par le modèle SDLC (`M-HOOKS-10`, SDLC-45). `GIT_PUSH` est désormais défini dans le bloc `[UNIVERSEL]` git push du hook ; la règle D-HOOK-09, plus bas, le réutilise.
+
+## D-HOOK-10 · Dossiers protégés contre `rm` récursif : `skills|specs|docs` · nouveau
+- **Retenu :** `DOSSIERS_CRITIQUES='skills|specs|docs'` dans le bloc `[UNIVERSEL]` `rm` du hook, sous-chemins compris (choix validé par l'humain le 2026-12-14). La racine, `.git` et `.claude` sont protégés par le bloc lui-même.
+- **Écarté :** `src|data|db|scripts`, valeur du gabarit : aucun de ces dossiers n'existe à la racine du dépôt, la liste n'y protégeait rien. `tests` laissé de côté pour ne pas gêner le nettoyage des sorties de test.
+- **Justification :** ces trois dossiers portent le contenu distribué et la gouvernance. Effet de bord : `git rm -r` sur l'un d'eux est bloqué aussi ; supprimer les fichiers un par un, ou demander à l'humain. Nouveau dossier critique à la racine → l'ajouter à la liste et au banc.
 
 ---
 

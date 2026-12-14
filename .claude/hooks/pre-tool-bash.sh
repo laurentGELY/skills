@@ -1,6 +1,6 @@
 #!/bin/bash
 # Hook pre-tool-bash — skills
-# Version : 1.2.0 | 2026-12-10 | skills — sections du gabarit décidées (D-HOOK-01 à 09), durcies après revue adversariale
+# Version : 1.3.0 | 2026-12-14 | skills — blocs [UNIVERSEL] repris du modèle v2.0+SDLC-45 (08 v1.8, M-HOOKS-10)
 # Banc de test : bash .claude/hooks/test-pre-tool-bash.sh (à relancer à chaque modification)
 # Déclenché avant toute commande Bash par Claude Code.
 # Bloque les commandes incompatibles avec les contraintes du projet.
@@ -18,21 +18,41 @@
 
 set -euo pipefail
 
-# Lire la commande depuis stdin (JSON Claude Code)
 INPUT=$(cat)
+
+# [UNIVERSEL] Entrée illisible — refusée (M-HOOKS-10) : un hook qui ne lit pas son entrée ne protège
+# rien (M-HOOKS-05). Illisible : pas du JSON, python3 absent, tool_name absent, ou Bash sans
+# tool_input.command. Échappatoire réservée à l'humain : lancer Claude Code avec
+# SDLC_HOOK_ENTREE_ILLISIBLE=avertir (le hook hérite de l'environnement de Claude Code).
+ENTREE=$(echo "$INPUT" | python3 -c "
+import sys, json
+data = json.load(sys.stdin)
+outil = data.get('tool_name')
+lisible = isinstance(outil, str) and (outil != 'Bash' or isinstance(data.get('tool_input', {}).get('command'), str))
+print('lisible' if lisible else 'illisible')
+" 2>/dev/null || echo "illisible")
+if [ "$ENTREE" != "lisible" ]; then
+  if [ "${SDLC_HOOK_ENTREE_ILLISIBLE:-}" = "avertir" ]; then
+    echo "AVERTISSEMENT : entrée du hook illisible, commande non vérifiée (SDLC_HOOK_ENTREE_ILLISIBLE=avertir)." >&2
+    exit 0
+  fi
+  echo "BLOQUÉ : entrée du hook illisible (JSON invalide, schéma inattendu ou python3 absent) : aucune règle ne peut s'appliquer." >&2
+  echo "Humain, hors session : corriger la cause, ou relancer Claude Code avec SDLC_HOOK_ENTREE_ILLISIBLE=avertir (08-hooks §1, M-HOOKS-10)." >&2
+  exit 2
+fi
+
+# Lire la commande ; continuation « \ + retour ligne » recollée : grep lit ligne par ligne, une option
+# passée à la ligne suivante échapperait à toutes les règles (remontée skills 10/12-3)
 CMD=$(echo "$INPUT" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
-print(data.get('tool_input', {}).get('command', '').replace(chr(92) + chr(10), ' '))
+cmd = data.get('tool_input', {}).get('command', '').replace(chr(92) + chr(10), ' ')
+sys.stdout.buffer.write(cmd.encode('utf-8', 'replace'))  # jamais d'échec d'encodage : CMD vide = règles muettes
 " 2>/dev/null || echo "")
-# ↑ continuation « \ + retour ligne » recollée : grep lit ligne par ligne, une option passée à la
-#   ligne suivante échappait à toutes les règles (revue adversariale sprint 0)
 
 # Préfixes qui placent un mot en position de commande (D-HOOK-03, D-HOOK-08) : début de ligne,
 # séparateur, guillemet ouvrant (bash -c "…"), lanceur (env, nohup, time…) avec ses options, ou VAR=val.
 CMDPOS="(^\s*|[;&|(\`\"']\s*|(env|time|nohup|exec|xargs|command|nice)\s+(-[^[:space:]]+\s+)*|[A-Z_][A-Z0-9_]*=[^[:space:]]*\s+)"
-# git suivi de ses options globales (-C <dir>, -c k=v…) puis push — D-HOOK-09 et blocage --force
-GIT_PUSH='git(\s+-[^[:space:]]+(\s+[^-[:space:]][^[:space:]]*)?)*\s+push\b'
 TOOL_NAME=$(echo "$INPUT" | python3 -c "
 import sys, json
 data = json.load(sys.stdin)
@@ -43,31 +63,40 @@ print(data.get('tool_name', ''))
 # Chaque blocage doit avoir une entrée dans docs/DECISIONS.md (préfixe D-HOOK-XX)
 
 # [UNIVERSEL] git push --force — destructif sur l'historique partagé
-# Option cherchée dans le seul segment du push (pas au-delà de ; & |) : bloque --force et -f
-# n'importe où dans ce segment, --force-with-lease et la forme +refspec ; laisse passer
-# « git push … && git worktree remove --force … » et « git push …; rm -f … » (ELAG-1b, M-ARCH-10).
-# Durci au sprint 0 (local) : options globales de git (git -C . push) et -f groupé (-fu) — D-HOOK-09.
+# Option cherchée dans le seul segment du push (pas au-delà de ; & |) : bloque --force, -f même
+# groupé (-fu), --force-with-lease et la forme +refspec, y compris après les options globales de git
+# (git -C . push) ; laisse passer « git push … && git worktree remove --force … » et
+# « git push …; rm -f … » (ELAG-1b, M-ARCH-10 ; durcissement repris du dépôt skills, M-HOOKS-10).
+GIT_PUSH='git(\s+-[^[:space:]]+(\s+[^-[:space:]][^[:space:]]*)?)*\s+push\b'
 if echo "$CMD" | grep -qE "${GIT_PUSH}[^;&|]*(\s(--force|-[a-zA-Z]*f[a-zA-Z]*)\b|\s\+[^[:space:]])"; then
   echo "BLOQUÉ : git push --force interdit." >&2
   echo "Utiliser git revert pour annuler un commit déjà poussé." >&2
   exit 2
 fi
 
-# [UNIVERSEL] rm -rf sur racine projet ou dossiers critiques
-if echo "$CMD" | grep -qE 'rm\s+-rf\s+(/|\./)?(\.git|src|data|db|scripts)\b'; then
-  echo "BLOQUÉ : rm -rf sur dossier critique détecté." >&2
+# [UNIVERSEL] rm récursif sur la racine, le dépôt, .claude ou un dossier critique (M-HOOKS-10)
+# Options avant la cible, dans tout ordre (-rf, -fr, -r -f, -R, --recursive) ; cible avec ./ ou / devant,
+# / final, guillemets ou redirection collée ; « src-old » n'est pas « src ». / ~ . * .git .claude restent toujours.
+# Sous-chemins couverts pour .git et les dossiers critiques (.git/hooks, src/*), pas pour .claude.
+DOSSIERS_CRITIQUES='skills|specs|docs'  # dossiers propres au projet — décision D-HOOK-10
+RM_CIBLE="(/|/\*|~|\.|\*|\.claude|(\.git|${DOSSIERS_CRITIQUES})(/[^[:space:];&|)<>\`\"']*)?)"
+if echo "$CMD" | grep -qE "(^|[;&|\\(\`\"'[:space:]/])rm\s+([^;&|]*\s)?(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)\s+([^;&|]*\s)?[\"']?(\./|/)?${RM_CIBLE}/?[\"']?([[:space:];&|)<>\`]|\$)"; then
+  echo "BLOQUÉ : rm récursif sur la racine, le dépôt ou un dossier critique." >&2
   echo "Supprimer les fichiers individuellement ou demander confirmation." >&2
   exit 2
 fi
 
 # [UNIVERSEL] pkill -f / pgrep -f à motif non ancré — -f compare le motif à toute la ligne de
 # commande : il attrape des processus étrangers, la session Claude Code comprise (M-HOOKS-09, S56-3)
+# Une option placée entre -f et le motif (pgrep -f -l x) ne masque plus le motif ; la valeur d'une
+# option courte (-u root, -P 123) n'est pas prise pour le motif (M-HOOKS-10).
+PGREP_OPT='(-[a-zA-Z]*[uUPgGstdFOr]\s+[^[:space:]]+|-[a-zA-Z]*[^[:space:]uUPgGstdFOr]|--[^[:space:]]+)'
 if echo "$CMD" | grep -qE '(^|[;&|[:space:](`/])pkill\b[^;&|]*\s(-[a-zA-Z0-9]*f[a-zA-Z0-9]*|--full)\b'; then
   echo "BLOQUÉ : pkill -f interdit (motif comparé à toute la ligne de commande)." >&2
   echo "Relever le PID avec un motif ancré (pgrep -f '^motif'), puis kill <PID>." >&2
   exit 2
 fi
-if echo "$CMD" | grep -qE "(^|[;&|[:space:](\`/])pgrep\b[^;&|]*\s(-[a-zA-Z0-9]*f[a-zA-Z0-9]*|--full)\s+['\"]?[^'\"^[:space:]-]"; then
+if echo "$CMD" | grep -qE "(^|[;&|[:space:](\`/])pgrep\b[^;&|]*\s(-[a-zA-Z0-9]*f[a-zA-Z0-9]*|--full)(\s+${PGREP_OPT})*\s+['\"]?[^'\"^[:space:]-]"; then
   echo "BLOQUÉ : pgrep -f avec un motif non ancré par ^." >&2
   echo "Ancrer le motif : pgrep -f '^python3 scripts/x.py'." >&2
   exit 2
